@@ -1,0 +1,7 @@
+WITH CTE AS (
+SELECT customer_id, transaction_id, amount, ROW_NUMBER() OVER(PARTITION BY customer_id ORDER BY transaction_date ) AS row_num 
+FROM transactions 
+)
+SELECT *
+FROM CTE 
+WHERE row_num = 3

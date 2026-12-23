@@ -1,0 +1,16 @@
+
+WITH CTE AS (
+SELECT s.seller_id, s.name, s.tier, COUNT(*) AS total_sales,SUM(t.sale_price) AS gmv,
+  ROUND(SUM(t.sale_price)-SUM(t.platform_fee),2) AS net_revenue,
+  ROUND(AVG(r.rating),2) AS avg_rating
+  
+FROM sellers s 
+LEFT JOIN listings l ON s.seller_id = l.seller_id 
+LEFT JOIN transactions t ON t.listing_id = l.listing_id 
+LEFT JOIN reviews r ON r.txn_id = t.txn_id
+WHERE t.status = 'completed'
+GROUP BY s.seller_id, s.name, s.tier
+)
+SELECT *, RANK() OVER (ORDER BY net_revenue DESC) AS revenue_rank
+FROM CTE
+ORDER BY seller_id

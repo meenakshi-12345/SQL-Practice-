@@ -1,0 +1,25 @@
+WITH agg AS (
+SELECT d.driver_id,d.name,d.zone, COUNT(*) AS total_deliveries,
+
+ SUM(CASE WHEN s.delivered_date<=s.scheduled_date THEN 1 ELSE 0 END) AS on_time_count
+  
+FROM drivers d
+LEFT JOIN shipments s ON d.driver_id = s.driver_id 
+  WHERE s.status = 'delivered' 
+
+  GROUP BY d.driver_id,d.name,d.zone 
+
+  ), rate AS (
+  SELECT *, 
+  CASE WHEN ROUND((on_time_count*100.0/total_deliveries),1) = 0 THEN NULL
+  ELSE ROUND((on_time_count*100.0/total_deliveries),1) END AS on_time_rate_pct
+  FROM agg
+  GROUP BY driver_id) 
+  
+  SELECT *,
+  CASE WHEN on_time_rate_pct >=50 THEN 'Top'
+       WHEN on_time_rate_pct>=25 THEN 'Standard'
+       WHEN on_time_rate_pct<25 THEN 'Low' END AS performance_band 
+       FROM rate
+       ORDER BY on_time_rate_pct,driver_id
+        

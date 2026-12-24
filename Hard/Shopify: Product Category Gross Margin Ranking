@@ -1,0 +1,16 @@
+WITH calc AS (
+SELECT p.category, COUNT(DISTINCT oi.product_id) AS product_count,
+
+SUM(oi.quantity) AS units_sold, ROUND(SUM(oi.quantity*oi.unit_price),2) AS gross_revenue,
+SUM(p.cost) AS total_cost,
+ROUND(ROUND(SUM(oi.quantity*oi.unit_price),2) - SUM(p.cost),2) AS gross_margin
+
+FROM products p 
+JOIN order_items oi ON p.product_id = oi.product_id 
+JOIN orders o ON oi.order_id = o.order_id 
+WHERE o.status = 'completed'
+GROUP BY p.category
+)
+SELECT *, ROUND((gross_margin*100.0/gross_revenue),2) AS margin_pct,
+RANK() OVER(ORDER BY  ROUND((gross_margin*100.0/gross_revenue),2) DESC) AS margin_rnk
+FROM calc

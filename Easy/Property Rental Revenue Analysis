@@ -1,0 +1,10 @@
+WITH CTE AS (
+SELECT p.landlord_id AS landlord_id,COUNT(*) ,SUM(p.rent) AS total_rental_income
+FROM prop_properties p
+GROUP BY p.landlord_id
+HAVING COUNT(*)>=1)
+
+SELECT c.landlord_id,CONCAT(q.first_name,' ',q.last_name) AS landlord_name, total_rental_income 
+FROM CTE c 
+JOIN prop_landlords q ON c.landlord_id = q.landlord_id 
+ORDER BY q.landlord_id

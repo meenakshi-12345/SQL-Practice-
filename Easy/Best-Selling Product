@@ -1,0 +1,11 @@
+WITH CTE AS (
+SELECT p.category_name, p.product_name,SUM(ps.rating),SUM(ps.sales_quantity) AS total,
+RANK() OVER(PARTITION BY p.category_name ORDER BY SUM(ps.sales_quantity) DESC, SUM(ps.rating) DESC ) AS rnk
+FROM products p 
+JOIN product_sales ps ON p.product_id = ps.product_id 
+GROUP BY p.category_name,p.product_name
+)
+SELECT category_name, product_name
+FROM CTE 
+WHERE rnk <2
+ORDER BY category_name

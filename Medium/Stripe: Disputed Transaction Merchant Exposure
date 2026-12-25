@@ -1,0 +1,5 @@
+SELECT m.name,m.country,m.is_flagged, COUNT(*) AS disputed_count,SUM(t.amount) AS total_disputed 
+FROM merchants m 
+JOIN transactions t ON m.merchant_id = t.merchant_id 
+JOIN disputes d ON d.txn_id = t.txn_id
+GROUP BY  m.name,m.country,m.is_flagged

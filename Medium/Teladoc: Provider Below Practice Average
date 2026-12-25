@@ -1,0 +1,14 @@
+WITH CTE AS (
+SELECT p.name, COUNT(appt_id) AS total_appts, 
+SUM(CASE WHEN  a.completed_at IS NOT NULL THEN 1 ELSE 0 END) AS attended
+FROM providers p
+JOIN appointments a ON p.provider_id = a.provider_id
+GROUP BY p.name ),
+
+CTE2 AS (
+SELECT *, ROUND((attended*100.0/total_appts),1) AS completion_rate
+FROM CTE) 
+
+SELECT *, AVG(completion_rate) OVER(ORDER BY name) AS practice_avg
+FROM CTE2 
+WHERE completion_rate < (SELECT AVG(completion_rate) FROM CTE2)-10
